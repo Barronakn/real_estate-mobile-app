@@ -1,50 +1,107 @@
-# Welcome to your Expo app 👋
+# Application Mobile - Location de Maisons (Expo + React Native)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Cette application permet de rechercher des maisons à louer, d’afficher des détails complets, de gérer des favoris, et de discuter avec les propriétaires via un chat. L’interface utilise `expo-router` et un menu d’onglets en bas.
 
-## Get started
+## Architecture & Rôles
 
-1. Install dependencies
+### `app/_layout.tsx`
+Rôle: point d’entrée global de l’app.
+- `SafeAreaProvider`: fournit les infos de safe area.
+- `Stack`: conteneur de navigation racine.
+- `AppProvider`: contexte global (favoris + toasts).
+- `Toast`: affichage global des messages (succès/erreur/info).
 
-   ```bash
-   npm install
-   ```
+### `app/(tabs)/_layout.tsx`
+Rôle: configuration des onglets (menu bas).
+- `Tabs`: navigation par onglets.
+- `Ionicons`: icônes des tabs.
+- `useSafeAreaInsets`: ajuste la hauteur/padding du menu.
 
-2. Start the app
+### `app/(tabs)/index.tsx`
+Rôle: écran d’accueil.
+- Recherche + filtres (prix, chambres).
+- Catégories avec images.
+- Sections auto‑scroll: “Nos meilleurs propriétaires” + “Avis”.
+- Pagination simple sur la liste de maisons.
+- Skeletons de chargement.
+- Navigation vers détails.
 
-   ```bash
-   npx expo start
-   ```
+### `app/house/[id].tsx`
+Rôle: fiche détaillée d’une maison.
+- Galerie d’images + zoom.
+- Détails complets (prix, métriques, description, équipements).
+- Actions: contacter, signaler.
 
-In the output, you'll find options to open the app in a
+### `app/(tabs)/favorites.tsx`
+Rôle: favoris.
+- Liste des maisons favorites.
+- Accès direct aux détails.
+- Retrait rapide d’un favori.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### `app/(tabs)/messages.tsx`
+Rôle: liste des conversations.
+- Accès à un chat dédié par conversation.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### `app/messages/[id].tsx`
+Rôle: chat.
+- Historique des messages (mock).
+- Envoi de message local (statique).
+- Gestion du clavier.
 
-## Get a fresh project
+### `app/(tabs)/profile.tsx`
+Rôle: profil utilisateur.
+- Photo de profil modifiable.
+- Sécurité: mise à jour mot de passe + suppression compte.
+- Statistiques et préférences.
 
-When you're ready, run:
+### `app/auth/login.tsx` / `app/auth/register.tsx`
+Rôle: pages d’authentification (mock).
+- Formulaires + option Google.
+
+### `app/data/houses.ts`
+Rôle: données mockées.
+- `HOUSES`: annonces + galerie d’images.
+- `CATEGORIES`: catégories de recherche.
+
+### `app/_context/AppContext.tsx`
+Rôle: contexte global.
+- Favoris.
+- Toasts.
+
+### `components/Toast.tsx`
+Rôle: messages globaux (succès/erreur/info).
+
+### `components/Skeleton.tsx`
+Rôle: skeletons animés pour le chargement.
+
+## Composants UI Utilisés
+
+- `SafeAreaProvider`, `useSafeAreaInsets`: gestion de la safe area.
+- `Tabs`, `Stack`: navigation.
+- `FlatList`: listes performantes.
+- `Pressable`: interactions.
+- `Modal`: pickers + zoom image.
+- `Image`, `ImageBackground`: visuels.
+- `KeyboardAvoidingView`: gestion du clavier sur le chat.
+
+## Dépendances Principales
+
+- `expo`: runtime Expo.
+- `expo-router`: navigation basée sur fichiers.
+- `react-navigation` (tabs + native): navigation sous‑jacente.
+- `react-native-safe-area-context`: safe area.
+- `@expo/vector-icons`: icônes.
+- `expo-image-picker`: upload photo de profil.
+
+## Scripts
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Notes
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Le logo est un bloc texte `LM` (modifiable).
+- Les données sont mockées dans `app/data/houses.ts`.
+- L’upload d’avatar nécessite `expo-image-picker` installé.
